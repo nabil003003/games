@@ -227,7 +227,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
       className={`btn-3d btn-non font-display rounded-full px-8 py-3.5 text-xl sm:text-2xl ${attempts >= 3 ? "tremble" : ""}`}
       style={{ transform: `scale(${nonScale})` }}
     >
-      Non 😈{attempts >= 3 ? " 💦" : ""}
+      No 😈{attempts >= 3 ? " 💦" : ""}
     </button>
   );
 
@@ -245,7 +245,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
             className="font-display rounded-full px-4 py-1.5 text-sm text-[#26051a] shadow-[3px_3px_0_rgba(0,0,0,0.35)]"
             style={{ backgroundColor: level.color }}
           >
-            {level.emoji} NIVEAU {q.level + 1} — {level.name.toUpperCase()}
+            {level.emoji} LEVEL {q.level + 1} — {level.name.toUpperCase()}
           </span>
           <span className="font-display text-sm tracking-wider text-[#ff7eb6]">
             QUESTION {qIndex + 1}/{TOTAL_QUESTIONS}
@@ -253,7 +253,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
 
         {/* Cœurs de progression */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm" aria-label="Progression">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm" aria-label="Progress">
           {QUESTIONS.map((_, i) => {
             const done = i < answers.length;
             return (
@@ -290,7 +290,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
         {dodgesRef.current > 0 && (
           <p className="font-display mt-1 text-right text-xs text-[#ff8a5c]/80">
-            💨 Fuites du bouton Non : {dodgesRef.current}
+            💨 No-button escapes: {dodgesRef.current}
           </p>
         )}
       </header>
@@ -298,7 +298,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
       {/* ——— Carte question ——— */}
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-6">
         <p className="font-display mb-3 text-sm tracking-[0.2em] text-[#ff7eb6]">
-          🎤 {answerer}, à toi de répondre…
+          🎤 {answerer}, your turn to answer…
         </p>
 
         <div
@@ -330,7 +330,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
                 👑
               </span>
             )}
-            Oui ❤️
+            Yes ❤️
             {ouiCount > 0 && (
               <span className="font-display absolute -right-2 -top-2 rounded-full border-2 border-[#26051a] bg-[#ffd23f] px-1.5 text-xs text-[#26051a]">
                 ×{ouiCount}
@@ -343,12 +343,12 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
 
         {isFinal && attempts >= 2 && !dodge && (
           <p className="font-display animate-pulse text-sm text-[#ff5d5d]">
-            😇 Le bouton Non a mystérieusement disparu…
+            😇 The No button has mysteriously vanished…
           </p>
         )}
         {isFinal && attempts >= 2 && dodge && (
           <p className="font-display mt-2 text-sm text-[#ff5d5d]">
-            Il ne reviendra pas. Le destin a choisi. 💍
+            It's not coming back. Destiny has spoken. 💍
           </p>
         )}
 
@@ -357,7 +357,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
           onClick={onRestart}
           className="font-display mt-6 text-xs tracking-wider text-[#ff7eb6]/60 underline-offset-4 transition hover:text-[#ff7eb6] hover:underline"
         >
-          ↺ TOUT RECOMMENCER
+          ↺ START OVER
         </button>
       </main>
 
@@ -417,9 +417,9 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
           <div className="anim-stamp">
             <p className="text-6xl sm:text-7xl">💍</p>
             <h2 className="font-display mt-2 text-5xl text-[#ff2e63] sm:text-7xl" style={{ textShadow: "0 6px 0 rgba(0,0,0,0.4)" }}>
-              {answerer.toUpperCase()} A DIT OUI !
+              {answerer.toUpperCase()} SAID YES!
             </h2>
-            <p className="font-display mt-3 text-xl text-[#ffd23f] sm:text-2xl">Le cœur a tranché ♾️</p>
+            <p className="font-display mt-3 text-xl text-[#ffd23f] sm:text-2xl">The heart has spoken ♾️</p>
           </div>
         </div>
       )}

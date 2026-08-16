@@ -23,7 +23,7 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
   const [shown, setShown] = useState(0);
   const [gageIdx, setGageIdx] = useState(() => Math.floor(Math.random() * GAGES.length));
 
-  // Compteur animé
+  // Animated counter
   useEffect(() => {
     let raf = 0;
     const t0 = performance.now();
@@ -72,7 +72,7 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
 
   return (
     <div className="relative z-10 min-h-[100dvh] px-4 pb-16 pt-12">
-      {/* Confettis & ballons */}
+      {/* Confetti & balloons */}
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
         {confetti.map((c, i) => (
           <span
@@ -109,10 +109,10 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
 
       <div className="relative z-10 mx-auto max-w-3xl">
         <p className="anim-pop font-display text-center text-sm tracking-[0.3em] text-[#ffd23f]">
-          🥁 LES RÉSULTATS SONT TOMBÉS 🥁
+          🥁 THE RESULTS ARE IN 🥁
         </p>
 
-        {/* Profil du couple */}
+        {/* Couple profile */}
         <div className="anim-stamp mt-4 text-center">
           <span className="text-6xl sm:text-7xl">{profile.emoji}</span>
           <h1
@@ -124,7 +124,7 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          {/* Cœur-score */}
+          {/* Score heart */}
           <div className="flex flex-col items-center gap-5">
             <div className="relative flex items-center justify-center">
               <svg viewBox="0 0 24 24" className="h-48 w-48 drop-shadow-[0_10px_30px_rgba(255,46,99,0.45)] sm:h-56 sm:w-56" aria-hidden="true">
@@ -147,7 +147,7 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
                 <span className="font-display block text-5xl text-white drop-shadow-[0_3px_0_rgba(184,18,63,0.9)] sm:text-6xl">
                   {shown}%
                 </span>
-                <span className="font-display text-[11px] tracking-[0.2em] text-white/90">INDICE D'AMOUR</span>
+                <span className="font-display text-[11px] tracking-[0.2em] text-white/90">LOVE SCORE</span>
               </div>
             </div>
 
@@ -155,43 +155,43 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
             <div className="grid w-full grid-cols-2 gap-3">
               <div className="sticker rounded-[18px] px-3 py-3 text-center" style={{ transform: "rotate(-2deg)" }}>
                 <span className="font-display block text-3xl text-[#ff2e63]">{oui}</span>
-                <span className="text-xs font-bold text-[#6b3a55]">OUI ❤️ enthousiastes</span>
+                <span className="text-xs font-bold text-[#6b3a55]">enthusiastic YES ❤️</span>
               </div>
               <div className="sticker-dark rounded-[18px] px-3 py-3 text-center" style={{ transform: "rotate(1.5deg)" }}>
                 <span className="font-display block text-3xl text-[#ff7eb6]">{non}</span>
-                <span className="text-xs font-bold text-[#e8c7da]">NON 😈 attrapés</span>
+                <span className="text-xs font-bold text-[#e8c7da]">NO 😈 caught</span>
               </div>
               <div className="sticker rounded-[18px] px-3 py-3 text-center" style={{ transform: "rotate(1.8deg)", backgroundColor: "#ffd23f", borderColor: "#26051a" }}>
                 <span className="font-display block text-3xl text-[#26051a]">{dodges}</span>
-                <span className="text-xs font-bold text-[#5c4300]">fuites du bouton Non 💨</span>
+                <span className="text-xs font-bold text-[#5c4300]">No-button escapes 💨</span>
               </div>
               <div className="sticker rounded-[18px] px-3 py-3 text-center" style={{ transform: "rotate(-1.5deg)", backgroundColor: "#2ec4b6", borderColor: "#083a35" }}>
-                <span className="font-display block text-3xl text-[#083a35]">{(avgMs / 1000).toFixed(1).replace(".", ",")} s</span>
-                <span className="text-xs font-bold text-[#083a35]/80">de réflexion moyenne ⚡</span>
+                <span className="font-display block text-3xl text-[#083a35]">{(avgMs / 1000).toFixed(1)}s</span>
+                <span className="text-xs font-bold text-[#083a35]/80">avg. thinking time ⚡</span>
               </div>
             </div>
           </div>
 
-          {/* Message + gage + récap */}
+          {/* Message + dare + recap */}
           <div className="flex flex-col gap-5">
             <div className="sticker anim-pop rounded-[22px] px-5 py-5" style={{ transform: "rotate(1deg)" }}>
-              <p className="font-display text-sm tracking-widest text-[#ff2e63]">LE VERDICT 💌</p>
+              <p className="font-display text-sm tracking-widest text-[#ff2e63]">THE VERDICT 💌</p>
               <p className="mt-2 text-base font-bold leading-relaxed text-[#3d1529]">
                 {profile.msg(asker, answerer, oui, non)}
               </p>
               {dodges >= 6 && (
                 <p className="mt-3 rounded-xl bg-[#ffe9d6] px-3 py-2 text-sm font-bold text-[#8a5a74]">
-                  🏅 Mention spéciale : le bouton Non a couru un marathon ({dodges} fuites). Il demande des congés payés.
+                  🏅 Special mention: the No button ran a marathon ({dodges} escapes). It's requesting paid leave.
                 </p>
               )}
             </div>
 
-            {/* Gage */}
+            {/* Dare */}
             <div
               className="anim-pop rounded-[22px] border-3 border-dashed border-[#ffd23f] bg-[#3d0a24] px-5 py-5 text-center"
               style={{ borderWidth: 3, transform: "rotate(-1deg)" }}
             >
-              <p className="font-display text-sm tracking-[0.25em] text-[#ffd23f]">🎟️ LE GAGE DU JOUR</p>
+              <p className="font-display text-sm tracking-[0.25em] text-[#ffd23f]">🎟️ DARE OF THE DAY</p>
               <p className="mt-2 text-lg font-bold leading-snug text-[#fff3e4]">{gage}</p>
               <button
                 type="button"
@@ -201,13 +201,13 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
                 }}
                 className="btn-3d btn-start font-display mt-4 rounded-full px-5 py-2 text-base"
               >
-                UN AUTRE 🎲
+                ANOTHER ONE 🎲
               </button>
             </div>
 
-            {/* Récap des réponses */}
+            {/* Answer recap */}
             <div className="sticker-dark rounded-[22px] px-5 py-4">
-              <p className="font-display text-sm tracking-[0.25em] text-[#ff7eb6]">📜 LE RÉCAP COMPLET</p>
+              <p className="font-display text-sm tracking-[0.25em] text-[#ff7eb6]">📜 THE FULL RECAP</p>
               <ul className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">
                 {answers.map((a) => (
                   <li key={a.q} className="flex items-start gap-2 text-sm font-semibold text-[#e8c7da]">
@@ -229,13 +229,13 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
               }}
               className="btn-3d btn-oui font-display rounded-full px-8 py-4 text-2xl"
             >
-              🔄 REJOUER À DEUX
+              🔄 PLAY AGAIN
             </button>
           </div>
         </div>
 
         <p className="font-display mt-10 text-center text-xs tracking-[0.25em] text-[#ff7eb6]/60">
-          FAIT AVEC ❤️ POUR {asker.toUpperCase()} & {answerer.toUpperCase()}
+          MADE WITH ❤️ FOR {asker.toUpperCase()} & {answerer.toUpperCase()}
         </p>
       </div>
     </div>

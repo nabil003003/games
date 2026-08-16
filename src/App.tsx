@@ -33,22 +33,22 @@ function HandoffScreen({ answerer, asker, onReady }: { answerer: string; asker: 
       <div className="anim-pop sticker max-w-md rounded-[26px] px-8 py-10" style={{ transform: "rotate(1.2deg)" }}>
         <p className="anim-wiggle text-6xl" aria-hidden="true">📱</p>
         <h2 className="font-display mt-4 text-4xl leading-tight text-[#26051a] sm:text-5xl">
-          {answerer}, c'est à toi !
+          {answerer}, you're up!
         </h2>
         <p className="mt-4 text-base font-bold text-[#6b3a55]">
-          {asker} t'a officiellement désigné·e comme star du jeu. Réponds avec ton cœur…
+          {asker} officially crowned you star of the game. Answer with your heart…
           <br />
-          <span className="text-[#ff2e63]">et un peu de mauvaise foi si besoin 😌</span>
+          <span className="text-[#ff2e63]">and a little bad faith if needed 😌</span>
         </p>
         <p className="mt-3 rounded-xl bg-[#ffe9d6] px-3 py-2 text-sm font-bold text-[#8a5a74]">
-          🤫 {asker} : interdiction formelle de souffler les réponses
+          🤫 {asker}: whispering answers is strictly forbidden
         </p>
         <button
           type="button"
           onClick={onReady}
           className="btn-3d btn-start font-display mt-7 w-full rounded-full px-8 py-4 text-2xl"
         >
-          JE SUIS PRÊT·E 💪
+          I'M READY 💪
         </button>
       </div>
     </div>
@@ -57,7 +57,7 @@ function HandoffScreen({ answerer, asker, onReady }: { answerer: string; asker: 
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("start");
-  const [names, setNames] = useState({ asker: "Chéri·e", answerer: "Chéri·e" });
+  const [names, setNames] = useState({ asker: "Babe", answerer: "Babe" });
   const [result, setResult] = useState<{ answers: Answer[]; dodges: number } | null>(null);
   const [level, setLevel] = useState(0);
   const [runId, setRunId] = useState(0);
@@ -127,11 +127,11 @@ export default function App() {
         />
       )}
 
-      {/* Bouton son */}
+      {/* Sound toggle */}
       <button
         type="button"
         onClick={toggleMute}
-        aria-label={muted ? "Activer le son" : "Couper le son"}
+        aria-label={muted ? "Turn sound on" : "Mute sound"}
         className="fixed bottom-4 right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border-3 border-[#26051a] bg-[#fff3e4] text-[#3f0a26] shadow-[3px_3px_0_rgba(38,5,26,0.5)] transition hover:scale-110 active:scale-95"
         style={{ borderWidth: 3 }}
       >

@@ -1,4 +1,4 @@
-const ITEMS = ["OUI ❤️", "NON 😈", "OUI ❤️", "NON 😈", "OUI ❤️", "NON 😈", "OUI ❤️", "NON 😈"];
+const ITEMS = ["YES ❤️", "NO 😈", "YES ❤️", "NO 😈", "YES ❤️", "NO 😈", "YES ❤️", "NO 😈"];
 
 export default function Ticker({ text }: { text?: string }) {
   const row = text ? Array(8).fill(text) : ITEMS;
