@@ -1,1 +1,361 @@
 @import "tailwindcss";
+
+/* ————— Palette & polices ————— */
+:root {
+  --berry: #3f0a26;
+  --berry-deep: #26051a;
+  --cream: #fff3e4;
+  --cream-soft: #ffe9d6;
+  --pink: #ff2e63;
+  --pink-dark: #b8123f;
+  --coral: #ff8a5c;
+  --sun: #ffd23f;
+  --sun-dark: #c79a00;
+  --mint: #2ec4b6;
+  --mint-dark: #17877d;
+  --plum: #47103c;
+  --plum-dark: #22071d;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Quicksand", "Trebuchet MS", sans-serif;
+  background-color: var(--berry-deep);
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Lilita One", "Quicksand", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+::selection {
+  background: var(--pink);
+  color: var(--cream);
+}
+
+/* ————— Humeurs d'ambiance (fond global) ————— */
+.mood-sweet {
+  --bg-a: #571033;
+  --bg-b: #2b0716;
+  --glow-1: rgba(255, 46, 99, 0.32);
+  --glow-2: rgba(255, 138, 92, 0.24);
+  --glow-3: rgba(255, 210, 63, 0.12);
+}
+.mood-spicy {
+  --bg-a: #5c0d0d;
+  --bg-b: #210303;
+  --glow-1: rgba(255, 64, 32, 0.34);
+  --glow-2: rgba(255, 140, 0, 0.26);
+  --glow-3: rgba(255, 46, 99, 0.18);
+}
+.mood-party {
+  --bg-a: #4c0f3a;
+  --bg-b: #1d0512;
+  --glow-1: rgba(255, 46, 99, 0.36);
+  --glow-2: rgba(255, 210, 63, 0.22);
+  --glow-3: rgba(46, 196, 182, 0.2);
+}
+
+.app-bg {
+  background:
+    radial-gradient(60% 50% at 12% 8%, var(--glow-1), transparent 70%),
+    radial-gradient(50% 45% at 88% 18%, var(--glow-2), transparent 70%),
+    radial-gradient(55% 55% at 50% 100%, var(--glow-3), transparent 75%),
+    linear-gradient(165deg, var(--bg-a), var(--bg-b));
+  transition: background 0.9s ease;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ————— Boutons arcade 3D ————— */
+.btn-3d {
+  position: relative;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.15s ease,
+    filter 0.2s ease;
+}
+.btn-3d:hover {
+  transform: translateY(-3px) rotate(-1deg);
+  filter: brightness(1.06);
+}
+.btn-3d:active {
+  transform: translateY(4px) scale(0.97) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+.btn-oui {
+  background: var(--pink);
+  color: #fff;
+  box-shadow:
+    0 7px 0 var(--pink-dark),
+    0 14px 28px rgba(255, 46, 99, 0.35);
+}
+.btn-non {
+  background: var(--plum);
+  color: var(--cream);
+  border: 2px solid rgba(255, 243, 228, 0.28);
+  box-shadow:
+    0 6px 0 var(--plum-dark),
+    0 12px 22px rgba(0, 0, 0, 0.35);
+}
+.btn-start {
+  background: var(--sun);
+  color: var(--berry-deep);
+  box-shadow:
+    0 7px 0 var(--sun-dark),
+    0 16px 30px rgba(255, 210, 63, 0.3);
+}
+
+.glow-1 {
+  box-shadow:
+    0 7px 0 var(--pink-dark),
+    0 0 26px 4px rgba(255, 46, 99, 0.55) !important;
+}
+.glow-2 {
+  box-shadow:
+    0 7px 0 var(--pink-dark),
+    0 0 34px 8px rgba(255, 46, 99, 0.65),
+    0 0 70px 18px rgba(255, 138, 92, 0.35) !important;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+.candy-bg {
+  background: linear-gradient(
+    90deg,
+    #ff2e63,
+    #ff8a5c,
+    #ffd23f,
+    #2ec4b6,
+    #ff2e63
+  ) !important;
+  background-size: 320% 100% !important;
+  animation:
+    candy-slide 2.4s linear infinite,
+    heartbeat 1.1s ease-in-out infinite;
+}
+
+.tremble {
+  animation: tremble 0.25s linear infinite;
+}
+
+/* ————— Stickers & cartes ————— */
+.sticker {
+  background: var(--cream);
+  color: var(--berry-deep);
+  border: 3px solid var(--berry-deep);
+  box-shadow: 7px 7px 0 rgba(38, 5, 26, 0.55);
+}
+.sticker-dark {
+  background: var(--plum);
+  color: var(--cream);
+  border: 3px solid rgba(255, 243, 228, 0.25);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.4);
+}
+
+.input-chunky {
+  background: #fff;
+  border: 3px solid var(--berry-deep);
+  color: var(--berry-deep);
+  box-shadow: 4px 4px 0 rgba(38, 5, 26, 0.25);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.input-chunky:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 4px 4px 0 rgba(255, 46, 99, 0.45);
+  transform: rotate(-0.5deg);
+}
+.input-chunky::placeholder {
+  color: #c9a9b8;
+  font-weight: 500;
+}
+
+/* ————— Animations ————— */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.07); }
+  40% { transform: scale(0.99); }
+  60% { transform: scale(1.05); }
+}
+@keyframes candy-slide {
+  to { background-position: 320% 0; }
+}
+@keyframes tremble {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: -2px 1px; rotate: -2deg; }
+  50% { translate: 2px -1px; rotate: 2deg; }
+  75% { translate: -1px 2px; rotate: -1deg; }
+}
+@keyframes float-up {
+  0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+  8% { opacity: var(--o); }
+  92% { opacity: var(--o); }
+  100% { transform: translateY(-12vh) rotate(var(--r)); opacity: 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.4) translateY(26px) rotate(-4deg); opacity: 0; }
+  65% { transform: scale(1.06) translateY(-4px) rotate(1deg); opacity: 1; }
+  100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+}
+@keyframes card-out {
+  to { transform: translateY(-46px) rotate(3deg) scale(0.92); opacity: 0; }
+}
+@keyframes stamp {
+  0% { transform: scale(3.2) rotate(-16deg); opacity: 0; }
+  55% { transform: scale(0.9) rotate(-5deg); opacity: 1; }
+  75% { transform: scale(1.08) rotate(-8deg); }
+  100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+}
+@keyframes shake-hard {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-12px, 3px) rotate(-1.2deg); }
+  30% { transform: translate(10px, -4px) rotate(1deg); }
+  45% { transform: translate(-8px, 2px) rotate(-0.8deg); }
+  60% { transform: translate(7px, 3px) rotate(0.7deg); }
+  75% { transform: translate(-4px, -2px) rotate(-0.4deg); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-8vh) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(108vh) rotate(var(--spin)); opacity: 0.4; }
+}
+@keyframes balloon-rise {
+  0% { transform: translateY(105vh) rotate(var(--r)); opacity: 0; }
+  10% { opacity: 0.95; }
+  90% { opacity: 0.95; }
+  100% { transform: translateY(-16vh) rotate(calc(var(--r) * -1)); opacity: 0; }
+}
+@keyframes particle-fly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  65% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+      scale(var(--sc)) rotate(var(--rot));
+  }
+}
+@keyframes comic-zoom {
+  0% { transform: scale(0.2) rotate(-14deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(-7deg); opacity: 1; }
+  70% { transform: scale(1) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1.5) rotate(-8deg); opacity: 0; }
+}
+@keyframes ring-pulse {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes love-fill {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+@keyframes warning-slide {
+  to { background-position: 56px 0; }
+}
+
+.anim-pop { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.anim-card-out { animation: card-out 0.35s ease-in both; }
+.anim-stamp { animation: stamp 0.6s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+.anim-shake { animation: shake-hard 0.5s ease both; }
+.anim-wiggle { animation: wiggle 2.2s ease-in-out infinite; }
+.anim-comic { animation: comic-zoom 0.9s ease-out both; }
+.anim-floaty { animation: float-up linear infinite; }
+.anim-twinkle { animation: twinkle ease-in-out infinite; }
+.anim-heart-pop { animation: love-fill 0.45s ease; }
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 18s linear infinite;
+}
+
+.warning-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffd23f 0 20px,
+    #2b0716 20px 40px
+  );
+  background-size: 56px 56px;
+  animation: warning-slide 1.2s linear infinite;
+}
+
+.particle {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  font-size: var(--size);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 70;
+  animation: particle-fly var(--dur) cubic-bezier(0.15, 0.65, 0.35, 1)
+    var(--delay) forwards;
+  opacity: 0;
+}
+
+.confetti-piece {
+  position: fixed;
+  top: -8vh;
+  z-index: 40;
+  pointer-events: none;
+  animation: confetti-fall var(--dur) linear var(--delay) infinite;
+}
+
+.balloon {
+  position: fixed;
+  bottom: -10vh;
+  z-index: 40;
+  pointer-events: none;
+  animation: balloon-rise var(--dur) linear var(--delay) infinite;
+}
+
+.ring-pulse::before,
+.ring-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  border: 4px solid rgba(255, 46, 99, 0.5);
+  animation: ring-pulse 1.8s ease-out infinite;
+}
+.ring-pulse::after {
+  animation-delay: 0.9s;
+  border-color: rgba(255, 210, 63, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
