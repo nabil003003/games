@@ -1,73 +1,119 @@
-# Yes… or No? 💘 — The Lovers' Game
+# 🎉 PARTY CHAOS — Ultimate Social Party Games
 
-A fun, interactive couples game built with React + Vite + Tailwind CSS.
+> One phone. Up to 8 players. Pure chaos.
 
-- **Create & Invite** ✍️ — write any number of custom questions, get a
-  shareable invite link, and send it to your partner. When they open it they
-  see exactly who invited them, then play through your questions.
-- **Classic 15** 🎲 — the 15 ready-made questions, played together on one phone.
+**PARTY CHAOS** is the ultimate social party game platform built with React, Vite, and Tailwind CSS. Play Truth or Dare, Imposter, XO Arena, Fight Night, Mini-Game Rush, Most Likely and more — all from a single phone!
 
-The **Yes ❤️** button grows bigger and more irresistible with every answer,
-while the **No 😈** button runs away around the screen — and becomes literally
-uncatchable on the final question.
+🌐 **[Play Now →](https://party-chaos.vercel.app)**
 
-## How invite links work (no backend, still free)
+---
 
-The whole game — asker's name, optional partner name, and every question — is
-compressed (lz-string) and encoded directly into the URL:
+## 🕹️ Game Modes
 
-```
-https://your-game.netlify.app/?i=<compressed-code>
-```
+| Mode | Players | Description |
+|------|---------|-------------|
+| 🔥 **Truth or Dare** | 2+ | Spill secrets or take on wild dares |
+| 🕵️ **Imposter** | 3+ | Find the faker among your friends |
+| ❌ **XO Arena** | 2+ | Tic-Tac-Toe with party twists |
+| 🥊 **Fight Night** | 2+ | Head-to-head player battles |
+| ⚡ **Mini-Game Rush** | 2+ | Rapid-fire mini-game challenges |
+| 👀 **Most Likely To** | 3+ | Vote on who's most likely to... |
+| 🌪️ **Friends Chaos Night** | 2+ | All 6 modes, shuffled, back-to-back |
 
-Opening the link decodes it client-side. There is **no server, database or
-API key** involved, so hosting stays 100% free and the link works on any
-static host. (The code is only as private as the link — don't post it publicly.)
+## ✨ Features
 
-## Run locally
+- 🎮 **6 unique game modes** — variety for every party
+- 👥 **2-8 players** on a single phone
+- 🎭 **Character roster** — unlock and collect fighters
+- ⭐ **Ranked ladder** — climb from Bronze to Chaos Champion
+- 📅 **Daily challenges** — earn coins and rewards
+- 🏆 **Leaderboard** — compete for all-time glory
+- 🔊 **Sound effects** — immersive party atmosphere
+- 📱 **PWA ready** — install on your phone like a native app
+- 🌙 **Dark mode** — gorgeous neon-on-dark design
+- ♿ **Accessible** — ARIA labels and reduced motion support
+
+## 🚀 Quick Start
 
 ```bash
+# Install dependencies
 npm install
-npm run dev        # http://localhost:5173
+
+# Run development server
+npm run dev        # http://localhost:3000
+
+# Build for production
+npm run build      # outputs to dist/
 ```
 
-## Build
+## 🌐 Deploy
 
+### Vercel (recommended)
 ```bash
-npm run build      # outputs the static site to dist/
+npx vercel            # first deploy
+npx vercel --prod     # production deploy
 ```
+Or import this repo at [vercel.com/new](https://vercel.com/new) — Vercel auto-detects Vite.
 
-Everything the site needs ends up in `dist/` — that single folder is what
-you deploy.
+### Netlify
+1. Run `npm run build`
+2. Go to [app.netlify.com/drop](https://app.netlify.com/drop)
+3. Drag the `dist/` folder → done!
 
-## Host it for free (pick one)
-
-### 1. Netlify Drop — fastest, 30 seconds, no CLI
-1. Run `npm run build`.
-2. Go to https://app.netlify.com/drop
-3. Drag the `dist/` folder onto the page. Done — you get a live
-   `https://your-game.netlify.app` URL.
-
-### 2. Vercel — free, with a permanent URL
-```bash
-npx vercel            # first deploy (accept the defaults)
-npx vercel --prod     # every update after that
-```
-Or import the Git repo at https://vercel.com/new — Vercel auto-detects
-Vite (`npm run build`, output `dist`).
-
-### 3. GitHub Pages — free, tied to a repo
+### GitHub Pages
 ```bash
 npm run build
-npx gh-pages -d dist   # first time: npm i -D gh-pages
+npx gh-pages -d dist
 ```
-Then enable *Settings → Pages → Deploy from branch → gh-pages*.
 
-### 4. Cloudflare Pages — free, custom domain friendly
-Import the repo at https://pages.cloudflare.com with build command
-`npm run build` and output directory `dist`.
+## 🛠️ Tech Stack
 
-## Customizing the questions
+- **React 18** — UI framework
+- **Vite** — lightning-fast build tool
+- **Tailwind CSS 4** — utility-first styling
+- **TypeScript** — type safety
+- **Framer Motion** — smooth animations
+- **Canvas Confetti** — celebration effects
+- **Lucide React** — icons
+- **Recharts** — stats visualization
 
-All questions, level names, taunts, dares and couple profiles live in
-`src/data/questions.ts` — edit that one file to make the game yours.
+## 📁 Project Structure
+
+```
+src/
+├── App.tsx          # Main app shell with routing
+├── main.tsx         # Entry point
+├── index.css        # Global styles & animations
+├── store.tsx        # Game state management
+├── components/
+│   └── ui.tsx       # Shared UI components
+├── games/
+│   ├── TruthOrDare.tsx
+│   ├── Imposter.tsx
+│   ├── XOArena.tsx
+│   ├── FightNight.tsx
+│   ├── MiniRush.tsx
+│   └── MostLikely.tsx
+├── screens/
+│   ├── Hub.tsx      # Main menu & profile
+│   ├── LobbyRoom.tsx
+│   └── Results.tsx
+├── data/
+│   ├── characters.ts
+│   └── content.ts
+└── lib/
+    ├── sound.ts
+    └── storage.ts
+```
+
+## 🤝 Contributing
+
+Feel free to open issues and pull requests! All contributions are welcome.
+
+## 📄 License
+
+MIT © [nabil003003](https://github.com/nabil003003)
+
+---
+
+Made with ❤️ for epic game nights. 🎉
