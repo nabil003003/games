@@ -2,12 +2,13 @@ import type { LevelDef } from "../data/questions";
 
 interface Props {
   level: number; // 0-indexed
+  total: number; // total number of levels
   def: LevelDef;
   onSkip: () => void;
 }
 
-export default function LevelIntro({ level, def, onSkip }: Props) {
-  const isFinal = level === 4;
+export default function LevelIntro({ level, total, def, onSkip }: Props) {
+  const isFinal = level === total - 1;
 
   return (
     <div
@@ -25,13 +26,13 @@ export default function LevelIntro({ level, def, onSkip }: Props) {
 
       <div className="anim-stamp">
         <p className="font-display text-xl tracking-[0.3em] text-[#ffd23f] sm:text-2xl">
-          {isFinal ? "⚠️ FINAL LEVEL ⚠️" : `LEVEL ${level + 1} / 5`}
+          {isFinal ? "⚠️ FINAL LEVEL ⚠️" : `LEVEL ${level + 1} / ${total}`}
         </p>
         <h2
           className="font-display mt-3 text-5xl leading-none sm:text-7xl"
           style={{ color: def.color, textShadow: "0 6px 0 rgba(0,0,0,0.35)" }}
         >
-          {isFinal ? "ALL OR NOTHING" : def.name.toUpperCase()}
+          {def.name.toUpperCase()}
         </h2>
         <p className="mt-4 text-4xl sm:text-5xl">{isFinal ? "💥" : def.emoji}</p>
         <p className="mx-auto mt-3 max-w-sm text-base font-bold text-[#ffe9d6] sm:text-lg">

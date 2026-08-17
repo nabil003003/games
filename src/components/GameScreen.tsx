@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  QUESTIONS,
   LEVELS,
-  TOTAL_QUESTIONS,
-  FINAL_QUESTION_INDEX,
   DODGE_MSGS,
   FINAL_DODGE_MSGS,
   COMIC_WORDS,
+  assignLevels,
+  customLevels,
+  type QuestionDef,
 } from "../data/questions";
 import { sfx } from "../lib/sound";
 import LevelIntro from "./LevelIntro";
@@ -18,10 +18,17 @@ export interface Answer {
   ms: number;
 }
 
+export interface LevelInfo {
+  index: number;
+  total: number;
+}
+
 interface Props {
-  partner: string; // prénom affiché dans les questions (celui qui a lancé le jeu)
+  questions: QuestionDef[];
+  custom: boolean;
+  partner: string; // name shown inside questions (the one who sent the game)
   answerer: string;
-  onLevel: (level: number) => void;
+  onLevel: (level: LevelInfo) => void;
   onFinish: (answers: Answer[], dodges: number) => void;
   onRestart: () => void;
 }
@@ -45,7 +52,8 @@ function randPos(prev?: DodgePos | null): DodgePos {
   return { x: rand(14, 200), y: rand(120, 300), rot: rand(-24, 24) };
 }
 
-export default function GameScreen({ partner, answerer, onLevel, onFinish, onRestart }: Props) {
+export default function GameScreen({ questions, custom, partner, answerer, onLevel, onFinish, onRestart }: Props) {
+  const total = questions.length;
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [cardPhase, setCardPhase] = useState<"in" | "out">("in");
@@ -66,9 +74,15 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
   const dodgesRef = useRef(0);
   const timeouts = useRef<number[]>([]);
 
-  const q = QUESTIONS[qIndex];
-  const level = LEVELS[q.level];
-  const isFinal = qIndex === FINAL_QUESTION_INDEX;
+  // ——— Level mapping (classic: 5 fixed, custom: spread across 1–5) ———
+  const { levelOf, numLevels } = useMemo(() => assignLevels(total), [total]);
+  const levels = useMemo(() => (custom ? customLevels(numLevels) : LEVELS), [custom, numLevels]);
+
+  const q = questions[qIndex];
+  const levelIdx = custom ? levelOf[qIndex] : q.level;
+  const level = levels[Math.min(levelIdx, levels.length - 1)];
+  const isFinal = qIndex === total - 1;
+  const isFinalLevel = levelIdx >= numLevels - 1;
   const ouiCount = answers.filter((a) => a.answer === "oui").length;
 
   const later = (fn: () => void, ms: number) => {
@@ -77,28 +91,28 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
 
   useEffect(() => () => timeouts.current.forEach(clearTimeout), []);
 
-  // ——— Intro de niveau ———
+  // ——— Level intro ———
   const introDone = useRef(false);
   const finishIntro = () => {
     if (introDone.current) return;
     introDone.current = true;
     setIntroVisible(false);
     qStart.current = Date.now();
-    if (q.level === 4) sfx.dramatic();
+    if (isFinalLevel) sfx.dramatic();
     else sfx.levelUp();
   };
 
   useEffect(() => {
     introDone.current = false;
     setIntroVisible(true);
-    onLevel(q.level);
-    const dur = q.level === 4 ? 2600 : 1800;
+    onLevel({ index: levelIdx, total: numLevels });
+    const dur = isFinalLevel ? 2600 : 1800;
     const t = window.setTimeout(finishIntro, dur);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q.level]);
+  }, [levelIdx]);
 
-  // ——— Helpers visuels ———
+  // ——— Visual helpers ———
   const addBurst = (x: number, y: number, emojis: string[], count = 14, power: 1 | 2 = 1) => {
     const b: Burst = { id: ++idRef.current, x, y, emojis, count, power };
     setBursts((prev) => [...prev.slice(-5), b]);
@@ -122,14 +136,14 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
     later(() => setShake(false), 550);
   };
 
-  // ——— Fin de question ———
+  // ——— End of question ———
   const advance = (answer: Answer, nextAnswers: Answer[]) => {
     busy.current = true;
     setAnswers(nextAnswers);
     setCardPhase("out");
 
-    if (qIndex >= TOTAL_QUESTIONS - 1) {
-      // Dernière question : grande finale (le Non étant inattrapable, c'est toujours un Oui)
+    if (qIndex >= total - 1) {
+      // Last question: grand finale (the No is uncatchable, so it's always a Yes)
       later(() => {
         setFinale(true);
         sfx.finish();
@@ -154,7 +168,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
     }, 1250);
   };
 
-  // ——— Clic OUI ———
+  // ——— YES click ———
   const handleOui = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (introVisible || busy.current || finale) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -168,7 +182,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
 
     showToast(pick(q.ouiMsgs), "oui");
     setLove((v) => Math.min(100, v + 12));
-    if (q.level >= 3) doShake(); // plus on monte, plus ça tremble
+    if (levelIdx >= numLevels - 2) doShake(); // the higher we climb, the harder it shakes
 
     advance({ q: qIndex, answer: "oui", ms: Date.now() - qStart.current }, [
       ...answers,
@@ -176,7 +190,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
     ]);
   };
 
-  // ——— Clic NON ———
+  // ——— NO click ———
   const handleNon = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (introVisible || busy.current || finale) return;
     const nextAttempts = attempts + 1;
@@ -196,7 +210,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
       return;
     }
 
-    // Attrapé !
+    // Caught!
     const rect = e.currentTarget.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -215,7 +229,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
     ]);
   };
 
-  // ——— Styles dynamiques des boutons ———
+  // ——— Dynamic button styles ———
   const ouiScale = 1 + Math.min(ouiCount, 12) * 0.07;
   const nonScale = Math.max(0.55, 1 - ouiCount * 0.05);
   const ouiTier = ouiCount >= 9 ? "candy-bg glow-2" : ouiCount >= 6 ? "glow-2" : ouiCount >= 3 ? "glow-1" : "";
@@ -233,28 +247,28 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
 
   return (
     <div className={`relative z-10 flex min-h-[100dvh] flex-col select-none ${shake ? "anim-shake" : ""}`}>
-      {/* Vignette niveau final */}
-      {q.level === 4 && !introVisible && (
+      {/* Final-level vignette */}
+      {isFinalLevel && !introVisible && (
         <div className="pointer-events-none fixed inset-0 z-20 shadow-[inset_0_0_130px_rgba(255,45,20,0.4)]" />
       )}
 
-      {/* ——— En-tête / progression ——— */}
+      {/* ——— Header / progress ——— */}
       <header className="relative z-30 mx-auto w-full max-w-2xl px-4 pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className="font-display rounded-full px-4 py-1.5 text-sm text-[#26051a] shadow-[3px_3px_0_rgba(0,0,0,0.35)]"
             style={{ backgroundColor: level.color }}
           >
-            {level.emoji} LEVEL {q.level + 1} — {level.name.toUpperCase()}
+            {level.emoji} LEVEL {levelIdx + 1} — {level.name.toUpperCase()}
           </span>
           <span className="font-display text-sm tracking-wider text-[#ff7eb6]">
-            QUESTION {qIndex + 1}/{TOTAL_QUESTIONS}
+            QUESTION {qIndex + 1}/{total}
           </span>
         </div>
 
-        {/* Cœurs de progression */}
+        {/* Progress hearts */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm" aria-label="Progress">
-          {QUESTIONS.map((_, i) => {
+          {questions.map((_, i) => {
             const done = i < answers.length;
             return (
               <span
@@ -275,7 +289,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
           })}
         </div>
 
-        {/* Jauge d'amour */}
+        {/* Love meter */}
         <div className="mt-3 flex items-center gap-2">
           <span className={`text-lg ${love >= 60 ? "anim-heart-pop" : ""}`} key={love}>
             ❤️
@@ -295,7 +309,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         )}
       </header>
 
-      {/* ——— Carte question ——— */}
+      {/* ——— Question card ——— */}
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-6">
         <p className="font-display mb-3 text-sm tracking-[0.2em] text-[#ff7eb6]">
           🎤 {answerer}, your turn to answer…
@@ -314,7 +328,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
           <p className="mt-3 text-sm font-bold italic text-[#8a5a74] sm:text-base">{q.hint}</p>
         </div>
 
-        {/* ——— Boutons ——— */}
+        {/* ——— Buttons ——— */}
         <div
           className="relative z-30 mt-8 flex w-full items-center justify-center gap-6 sm:gap-10"
           style={{ minHeight: `${120 + Math.min(ouiCount, 12) * 11}px` }}
@@ -361,7 +375,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </button>
       </main>
 
-      {/* ——— Bouton Non en fuite ——— */}
+      {/* ——— Fleeing No button ——— */}
       {dodge && (
         <div
           className="fixed z-40"
@@ -385,7 +399,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
       )}
 
-      {/* ——— Toast réaction ——— */}
+      {/* ——— Reaction toast ——— */}
       {toast && (
         <div
           key={toast.id}
@@ -400,7 +414,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
       )}
 
-      {/* ——— Flash comic (Non attrapé) ——— */}
+      {/* ——— Comic flash (No caught) ——— */}
       {comic && (
         <div
           key={comic.id}
@@ -411,7 +425,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
       )}
 
-      {/* ——— Grande finale ——— */}
+      {/* ——— Grand finale ——— */}
       {finale && (
         <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[#26051a]/85 px-6 text-center backdrop-blur-sm">
           <div className="anim-stamp">
@@ -424,7 +438,7 @@ export default function GameScreen({ partner, answerer, onLevel, onFinish, onRes
         </div>
       )}
 
-      {introVisible && <LevelIntro level={q.level} def={level} onSkip={finishIntro} />}
+      {introVisible && <LevelIntro level={levelIdx} total={numLevels} def={level} onSkip={finishIntro} />}
 
       <ParticleLayer bursts={bursts} />
     </div>

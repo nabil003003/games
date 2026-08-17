@@ -1,12 +1,28 @@
 # Yes… or No? 💘 — The Lovers' Game
 
 A fun, interactive couples game built with React + Vite + Tailwind CSS.
-15 questions across 5 levels. The **Yes ❤️** button grows bigger and more
-irresistible with every answer, while the **No 😈** button runs away around
-the screen — and becomes literally uncatchable on the final question.
 
-Fully client-side, no backend, no build-time secrets → **free to host
-anywhere static files are served**.
+- **Create & Invite** ✍️ — write any number of custom questions, get a
+  shareable invite link, and send it to your partner. When they open it they
+  see exactly who invited them, then play through your questions.
+- **Classic 15** 🎲 — the 15 ready-made questions, played together on one phone.
+
+The **Yes ❤️** button grows bigger and more irresistible with every answer,
+while the **No 😈** button runs away around the screen — and becomes literally
+uncatchable on the final question.
+
+## How invite links work (no backend, still free)
+
+The whole game — asker's name, optional partner name, and every question — is
+compressed (lz-string) and encoded directly into the URL:
+
+```
+https://your-game.netlify.app/?i=<compressed-code>
+```
+
+Opening the link decodes it client-side. There is **no server, database or
+API key** involved, so hosting stays 100% free and the link works on any
+static host. (The code is only as private as the link — don't post it publicly.)
 
 ## Run locally
 

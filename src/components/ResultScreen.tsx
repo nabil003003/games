@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { QUESTIONS, TOTAL_QUESTIONS, GAGES, getProfile } from "../data/questions";
+import { GAGES, getProfile, type QuestionDef } from "../data/questions";
 import type { Answer } from "./GameScreen";
 import { sfx } from "../lib/sound";
 
@@ -8,15 +8,19 @@ interface Props {
   dodges: number;
   asker: string;
   answerer: string;
+  questions: QuestionDef[];
+  custom: boolean;
   onReplay: () => void;
+  onHome: () => void;
 }
 
 const CONFETTI_COLORS = ["#ff2e63", "#ffd23f", "#2ec4b6", "#ff8a5c", "#ff7eb6", "#fff3e4"];
 
-export default function ResultScreen({ answers, dodges, asker, answerer, onReplay }: Props) {
+export default function ResultScreen({ answers, dodges, asker, answerer, questions, custom, onReplay, onHome }: Props) {
   const oui = answers.filter((a) => a.answer === "oui").length;
   const non = answers.length - oui;
-  const pct = Math.round((oui / TOTAL_QUESTIONS) * 100);
+  const total = questions.length;
+  const pct = Math.round((oui / total) * 100);
   const profile = getProfile(pct);
   const avgMs = answers.reduce((s, a) => s + a.ms, 0) / Math.max(1, answers.length);
 
@@ -121,6 +125,11 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
           >
             {profile.title.toUpperCase()}
           </h1>
+          {custom && (
+            <p className="font-display mt-3 inline-block rotate-[-1.5deg] rounded-full border-2 border-[#26051a] bg-[#ffd23f] px-4 py-1 text-xs tracking-wider text-[#26051a] shadow-[3px_3px_0_rgba(38,5,26,0.4)]">
+              ✍️ {total} QUESTIONS HAND-PICKED BY {asker.toUpperCase()}
+            </p>
+          )}
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -214,23 +223,35 @@ export default function ResultScreen({ answers, dodges, asker, answerer, onRepla
                     <span className="mt-0.5 shrink-0 text-base">{a.answer === "oui" ? "❤️" : "💔"}</span>
                     <span>
                       <span className="font-display mr-1 text-xs text-[#ffd23f]">Q{a.q + 1}</span>
-                      {QUESTIONS[a.q].text.replace(/\{partner\}/g, asker)}
+                      {questions[a.q].text.replace(/\{partner\}/g, asker)}
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                sfx.pop();
-                onReplay();
-              }}
-              className="btn-3d btn-oui font-display rounded-full px-8 py-4 text-2xl"
-            >
-              🔄 PLAY AGAIN
-            </button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.pop();
+                  onReplay();
+                }}
+                className="btn-3d btn-oui font-display flex-1 rounded-full px-8 py-4 text-2xl"
+              >
+                🔄 PLAY AGAIN
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  onHome();
+                }}
+                className="btn-3d btn-non font-display flex-1 rounded-full px-6 py-4 text-lg"
+              >
+                {custom ? "✍️ MAKE A NEW GAME" : "⌂ HOME"}
+              </button>
+            </div>
           </div>
         </div>
 

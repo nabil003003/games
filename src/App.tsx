@@ -1,12 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AmbientBackground, { type Mood } from "./components/AmbientBackground";
 import Ticker from "./components/Ticker";
+import HomeScreen from "./components/HomeScreen";
 import StartScreen from "./components/StartScreen";
-import GameScreen, { type Answer } from "./components/GameScreen";
+import CreateScreen from "./components/CreateScreen";
+import InviteScreen from "./components/InviteScreen";
+import GameScreen, { type Answer, type LevelInfo } from "./components/GameScreen";
 import ResultScreen from "./components/ResultScreen";
+import { QUESTIONS, buildCustomQuestions, type GameSession } from "./data/questions";
+import { decodeInvite, type InvitePayload } from "./lib/invite";
 import { sfx, setMuted, isMuted } from "./lib/sound";
 
-type Screen = "start" | "handoff" | "game" | "result";
+type Screen = "home" | "create" | "invite" | "classic" | "handoff" | "game" | "result";
 
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
@@ -56,15 +61,73 @@ function HandoffScreen({ answerer, asker, onReady }: { answerer: string; asker: 
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("start");
-  const [names, setNames] = useState({ asker: "Babe", answerer: "Babe" });
+  const [screen, setScreen] = useState<Screen>("home");
+  const [session, setSession] = useState<GameSession | null>(null);
   const [result, setResult] = useState<{ answers: Answer[]; dodges: number } | null>(null);
-  const [level, setLevel] = useState(0);
+  const [level, setLevel] = useState<LevelInfo>({ index: 0, total: 5 });
   const [runId, setRunId] = useState(0);
   const [muted, setMutedState] = useState(isMuted());
+  const [invite, setInvite] = useState<InvitePayload | null>(null);
+  const [brokenLink, setBrokenLink] = useState(false);
+
+  // Parse invite link on load (?i=CODE)
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("i");
+    if (!code) return;
+    const payload = decodeInvite(code);
+    if (payload) {
+      setInvite(payload);
+      setScreen("invite");
+    } else {
+      setBrokenLink(true);
+    }
+  }, []);
+
+  const clearInviteParam = () => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("i")) {
+        url.searchParams.delete("i");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const goHome = () => {
+    clearInviteParam();
+    setInvite(null);
+    setSession(null);
+    setResult(null);
+    setLevel({ index: 0, total: 5 });
+    setScreen("home");
+  };
+
+  const startClassic = (asker: string, answerer: string) => {
+    setSession({ asker, answerer, questions: QUESTIONS, custom: false });
+    setRunId((r) => r + 1);
+    setScreen("handoff");
+  };
+
+  const acceptInvite = (answererName: string) => {
+    if (!invite) return;
+    setSession({
+      asker: invite.a,
+      answerer: answererName,
+      questions: buildCustomQuestions(invite.q),
+      custom: true,
+    });
+    setRunId((r) => r + 1);
+    setScreen("handoff");
+  };
 
   const mood: Mood =
-    screen === "result" ? "party" : screen === "game" && level === 4 ? "spicy" : "sweet";
+    screen === "result"
+      ? "party"
+      : screen === "game" && level.index === level.total - 1
+        ? "spicy"
+        : "sweet";
 
   const toggleMute = () => {
     const next = !muted;
@@ -79,20 +142,43 @@ export default function App() {
 
       {screen !== "game" && <Ticker />}
 
-      {screen === "start" && (
-        <StartScreen
-          onStart={(asker, answerer) => {
-            setNames({ asker, answerer });
+      {screen === "home" && (
+        <>
+          {brokenLink && (
+            <p className="font-display fixed left-1/2 top-20 z-50 w-max max-w-[92vw] -translate-x-1/2 rotate-[-1.5deg] rounded-xl border-2 border-[#b8123f] bg-[#ff2e63] px-4 py-2 text-sm text-white shadow-[4px_4px_0_rgba(184,18,63,0.6)]">
+              💔 That invite link looks broken — start a fresh game below!
+            </p>
+          )}
+          <HomeScreen
+            onCreate={() => setScreen("create")}
+            onClassic={() => setScreen("classic")}
+          />
+        </>
+      )}
+
+      {screen === "classic" && (
+        <StartScreen onStart={startClassic} onBack={goHome} />
+      )}
+
+      {screen === "create" && (
+        <CreateScreen
+          onBack={goHome}
+          onPlayNow={(s) => {
+            setSession(s);
             setRunId((r) => r + 1);
             setScreen("handoff");
           }}
         />
       )}
 
-      {screen === "handoff" && (
+      {screen === "invite" && invite && (
+        <InviteScreen payload={invite} onAccept={acceptInvite} onHome={goHome} />
+      )}
+
+      {screen === "handoff" && session && (
         <HandoffScreen
-          answerer={names.answerer}
-          asker={names.asker}
+          answerer={session.answerer}
+          asker={session.asker}
           onReady={() => {
             sfx.pop();
             setScreen("game");
@@ -100,30 +186,35 @@ export default function App() {
         />
       )}
 
-      {screen === "game" && (
+      {screen === "game" && session && (
         <GameScreen
           key={runId}
-          partner={names.asker}
-          answerer={names.answerer}
+          questions={session.questions}
+          custom={session.custom}
+          partner={session.asker}
+          answerer={session.answerer}
           onLevel={setLevel}
           onFinish={(answers, dodges) => {
             setResult({ answers, dodges });
             setScreen("result");
           }}
-          onRestart={() => setScreen("start")}
+          onRestart={goHome}
         />
       )}
 
-      {screen === "result" && result && (
+      {screen === "result" && result && session && (
         <ResultScreen
           answers={result.answers}
           dodges={result.dodges}
-          asker={names.asker}
-          answerer={names.answerer}
+          asker={session.asker}
+          answerer={session.answerer}
+          questions={session.questions}
+          custom={session.custom}
           onReplay={() => {
             setRunId((r) => r + 1);
             setScreen("handoff");
           }}
+          onHome={goHome}
         />
       )}
 

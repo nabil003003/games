@@ -269,3 +269,72 @@ export function getProfile(pct: number): Profile {
       `${b} said No to almost everything… and ${a} still loves them, which is the greatest proof of love in the history of this game. The No button thanks you for this outstanding career.`,
   };
 }
+
+/* ————— Custom games & invite sessions ————— */
+
+export interface GameSession {
+  asker: string; // the one who wrote / sent the questions
+  answerer: string; // the one answering
+  questions: QuestionDef[];
+  custom: boolean;
+}
+
+const GENERIC_BURST = ["❤️", "💖", "✨", "💘"];
+const GENERIC_OUI = [
+  "Love it! ❤️",
+  "The heart says yes 💘",
+  "Noted with love 📝💖",
+];
+const GENERIC_NON = [
+  "Ouch. Noted 😤",
+  "The No got away with it… this time 😈",
+  "Bold. Very bold 🤨",
+];
+
+/** Build a full QuestionDef from a raw custom question (text + optional hint). */
+export function makeCustomQuestion(
+  text: string,
+  hint: string | undefined,
+  level: number,
+): QuestionDef {
+  return {
+    level,
+    text,
+    hint: hint && hint.trim() ? hint.trim() : "Answer with your heart 💘",
+    burst: GENERIC_BURST,
+    ouiMsgs: GENERIC_OUI,
+    nonMsgs: GENERIC_NON,
+  };
+}
+
+/** Evenly spread n questions across 1–5 levels, always ending on the top level. */
+export function assignLevels(n: number): { levelOf: number[]; numLevels: number } {
+  const numLevels = n <= 0 ? 1 : Math.min(5, Math.max(1, Math.ceil(n / 3)));
+  const levelOf = Array.from({ length: n }, (_, i) =>
+    Math.min(numLevels - 1, Math.floor((i * numLevels) / n)),
+  );
+  return { levelOf, numLevels };
+}
+
+const CUSTOM_LEVEL_POOL: LevelDef[] = [
+  { name: "Warm-Up", emoji: "🐣", tagline: "Easy does it.", color: "#ff7eb6" },
+  { name: "Getting Fun", emoji: "😄", tagline: "Smiles are mandatory.", color: "#ffb84c" },
+  { name: "Turning Up the Heat", emoji: "🔥", tagline: "Here it comes…", color: "#ff5d5d" },
+  { name: "The Tricky Part", emoji: "😅", tagline: "No judging. Mostly.", color: "#2ec4b6" },
+  { name: "The Big Finale", emoji: "💥", tagline: "Ultimate questions. No turning back.", color: "#ff2e63" },
+];
+
+/** Level definitions for a custom game with `numLevels` levels (always ends on the finale). */
+export function customLevels(numLevels: number): LevelDef[] {
+  if (numLevels <= 1)
+    return [{ name: "Your Questions", emoji: "💘", tagline: "Written with love.", color: "#ff2e63" }];
+  return CUSTOM_LEVEL_POOL.slice(CUSTOM_LEVEL_POOL.length - numLevels);
+}
+
+/** Build the ordered QuestionDef list (with levels assigned) for a custom game. */
+export function buildCustomQuestions(
+  raw: { t: string; h?: string }[],
+): QuestionDef[] {
+  const { levelOf } = assignLevels(raw.length);
+  return raw.map((q, i) => makeCustomQuestion(q.t, q.h, levelOf[i]));
+}
