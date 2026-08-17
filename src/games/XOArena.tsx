@@ -61,6 +61,7 @@ export default function XOArena({ onFinished }: { onFinished: (winners: string[]
       if (phase === "play" && !winner && !current.isBot) botPlace(); // timeout = auto random
     },
     phase === "play" && !winner && !draw,
+    turn,
   );
 
   const botPlace = () => {

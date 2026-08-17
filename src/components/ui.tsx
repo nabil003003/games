@@ -42,13 +42,13 @@ export function CharSprite({
 
 /* ————— Countdown hook + bar ————— */
 
-export function useCountdown(seconds: number, onEnd: () => void, running: boolean) {
+export function useCountdown(seconds: number, onEnd: () => void, running: boolean, resetToken?: unknown) {
   const [left, setLeft] = useState(seconds);
   const endRef = useRef(onEnd);
   endRef.current = onEnd;
   useEffect(() => {
     setLeft(seconds);
-  }, [seconds, running]);
+  }, [seconds, running, resetToken]);
   useEffect(() => {
     if (!running) return;
     const t = window.setInterval(() => {
@@ -62,7 +62,7 @@ export function useCountdown(seconds: number, onEnd: () => void, running: boolea
       });
     }, 1000);
     return () => window.clearInterval(t);
-  }, [running, seconds]);
+  }, [running, seconds, resetToken]);
   return left;
 }
 

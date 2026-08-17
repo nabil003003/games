@@ -125,10 +125,10 @@ export default function MiniRush({ onFinished }: { onFinished: (winners: string[
             <p className="font-display anim-blink text-sm text-[#23e5ff]">🤖 {current.name} is playing…</p>
           ) : (
             <>
-              {kind.id === "reaction" && <ReactionGame onDone={(ms) => recordScore(current.id, ms)} />}
-              {kind.id === "quiz" && <QuizGame onDone={(ok) => recordScore(current.id, ok ? 1 : 0)} />}
-              {kind.id === "odd" && <OddGame onDone={(ms) => recordScore(current.id, ms)} />}
-              {kind.id === "tap" && <TapGame onDone={(n) => recordScore(current.id, n)} />}
+              {kind.id === "reaction" && <ReactionGame key={idx} onDone={(ms) => recordScore(current.id, ms)} />}
+              {kind.id === "quiz" && <QuizGame key={idx} onDone={(ok) => recordScore(current.id, ok ? 1 : 0)} />}
+              {kind.id === "odd" && <OddGame key={idx} onDone={(ms) => recordScore(current.id, ms)} />}
+              {kind.id === "tap" && <TapGame key={idx} onDone={(n) => recordScore(current.id, n)} />}
             </>
           )}
         </>

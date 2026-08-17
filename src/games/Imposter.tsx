@@ -35,7 +35,7 @@ export default function Imposter({ onFinished }: { onFinished: (winners: string[
       imposters = [unique];
       ids.forEach((id) => roles.set(id, id === unique ? a.word : b.word));
     } else {
-      const count = mode === "double" ? 2 : 1;
+      const count = mode === "double" ? Math.min(2, Math.max(1, ids.length - 2)) : 1;
       imposters = shuffle(ids).slice(0, count);
       ids.forEach((id) => roles.set(id, imposters.includes(id) ? b.word : a.word));
     }
@@ -93,6 +93,7 @@ export default function Imposter({ onFinished }: { onFinished: (winners: string[
       if (phase === "ask" && !asker.isBot) submitQuestion(pick(IMPOSTER_TEMPLATES));
     },
     phase === "ask",
+    askIdx,
   );
 
   useEffect(() => {
@@ -130,6 +131,7 @@ export default function Imposter({ onFinished }: { onFinished: (winners: string[
       if (phase === "vote" && !voter.isBot) castVote(pick(alive.filter((p) => p.id !== voter.id)).id);
     },
     phase === "vote",
+    voteIdx,
   );
 
   useEffect(() => {
@@ -288,12 +290,12 @@ export default function Imposter({ onFinished }: { onFinished: (winners: string[
             <TimerBar seconds={voteLeft} total={15} danger />
           </div>
           {!voter.isBot ? (
-            <Handoff
-              player={voter}
-              title={`VOTE ${voteIdx + 1}/${alive.length}`}
-              sub="Who got the different word? Point the finger. 🫵"
-              onReady={() => setVotes((v) => v)}
-            />
+            <div className="anim-pop flex items-center gap-3">
+              <CharSprite charId={voter.charId} size={52} anim="dance" />
+              <p className="font-display text-lg text-white">
+                {voter.name}, who got the different word? <span className="text-[#ff3d81]">Point the finger 🫵</span>
+              </p>
+            </div>
           ) : (
             <p className="font-display anim-blink text-sm text-[#23e5ff]">🤖 {voter.name} is voting…</p>
           )}
