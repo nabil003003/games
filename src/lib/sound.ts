@@ -97,4 +97,27 @@ export const sfx = {
   click() {
     tone(820, 620, 0.06, "square", 0.05);
   },
+  /** Punchy hit */
+  hit() {
+    tone(180, 60, 0.18, "square", 0.16);
+    tone(900, 200, 0.08, "sawtooth", 0.07);
+  },
+  /** Wrong answer / fail */
+  buzz() {
+    tone(220, 110, 0.22, "sawtooth", 0.12);
+    tone(160, 80, 0.28, "square", 0.08, 0.05);
+  },
+  /** Coin / reward */
+  coin() {
+    tone(988, 990, 0.07, "square", 0.08);
+    tone(1319, 1320, 0.16, "square", 0.08, 0.07);
+  },
+  /** Whoosh / pass */
+  whoosh() {
+    tone(300, 900, 0.16, "sine", 0.07);
+  },
+  /** Drumroll-ish spin */
+  spin() {
+    for (let i = 0; i < 8; i++) tone(300 + i * 60, 320 + i * 60, 0.06, "square", 0.04, i * 0.07);
+  },
 };

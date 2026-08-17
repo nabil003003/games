@@ -1,17 +1,22 @@
-import { useEffect, useState } from "react";
-import AmbientBackground, { type Mood } from "./components/AmbientBackground";
-import Ticker from "./components/Ticker";
-import HomeScreen from "./components/HomeScreen";
-import StartScreen from "./components/StartScreen";
-import CreateScreen from "./components/CreateScreen";
-import InviteScreen from "./components/InviteScreen";
-import GameScreen, { type Answer, type LevelInfo } from "./components/GameScreen";
-import ResultScreen from "./components/ResultScreen";
-import { QUESTIONS, buildCustomQuestions, type GameSession } from "./data/questions";
-import { decodeInvite, type InvitePayload } from "./lib/invite";
-import { sfx, setMuted, isMuted } from "./lib/sound";
-
-type Screen = "home" | "create" | "invite" | "classic" | "handoff" | "game" | "result";
+import { useRef } from "react";
+import {
+  PartyProvider,
+  useParty,
+  MODES,
+  type ModeId,
+} from "./store";
+import { isMuted, setMuted, sfx } from "./lib/sound";
+import { useState } from "react";
+import Hub from "./screens/Hub";
+import LobbyRoom from "./screens/LobbyRoom";
+import Results from "./screens/Results";
+import TruthOrDare from "./games/TruthOrDare";
+import Imposter from "./games/Imposter";
+import XOArena from "./games/XOArena";
+import MiniRush from "./games/MiniRush";
+import FightNight from "./games/FightNight";
+import MostLikely from "./games/MostLikely";
+import { ReactionDock, ScoreStrip, SpectatorStrip, FloatingBackdrop } from "./components/ui";
 
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
@@ -32,102 +37,116 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
-function HandoffScreen({ answerer, asker, onReady }: { answerer: string; asker: string; onReady: () => void }) {
+function ChaosTicker() {
+  const items = ["🎉 PARTY CHAOS", ...MODES.map((m) => `${m.emoji} ${m.name.toUpperCase()}`), "👑 BECOME THE PARTY KING", "🔥 STREAKS PAY EXTRA"];
   return (
-    <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center">
-      <div className="anim-pop sticker max-w-md rounded-[26px] px-8 py-10" style={{ transform: "rotate(1.2deg)" }}>
-        <p className="anim-wiggle text-6xl" aria-hidden="true">📱</p>
-        <h2 className="font-display mt-4 text-4xl leading-tight text-[#26051a] sm:text-5xl">
-          {answerer}, you're up!
-        </h2>
-        <p className="mt-4 text-base font-bold text-[#6b3a55]">
-          {asker} officially crowned you star of the game. Answer with your heart…
-          <br />
-          <span className="text-[#ff2e63]">and a little bad faith if needed 😌</span>
-        </p>
-        <p className="mt-3 rounded-xl bg-[#ffe9d6] px-3 py-2 text-sm font-bold text-[#8a5a74]">
-          🤫 {asker}: whispering answers is strictly forbidden
-        </p>
-        <button
-          type="button"
-          onClick={onReady}
-          className="btn-3d btn-start font-display mt-7 w-full rounded-full px-8 py-4 text-2xl"
-        >
-          I'M READY 💪
-        </button>
+    <div className="relative z-30 -rotate-[0.4deg] overflow-hidden border-y-4 border-[#12081f] bg-[#ff3d81] py-1.5 shadow-[0_6px_0_rgba(9,3,20,0.5)]">
+      <div className="ticker-track">
+        {[0, 1].map((h) => (
+          <div key={h} className="flex shrink-0 items-center">
+            {items.map((it, i) => (
+              <span key={`${h}-${i}`} className="font-display mx-5 whitespace-nowrap text-sm tracking-wide text-white">
+                {it} <span className="ml-8 text-[#ffd23f]">✦</span>
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-export default function App() {
-  const [screen, setScreen] = useState<Screen>("home");
-  const [session, setSession] = useState<GameSession | null>(null);
-  const [result, setResult] = useState<{ answers: Answer[]; dodges: number } | null>(null);
-  const [level, setLevel] = useState<LevelInfo>({ index: 0, total: 5 });
-  const [runId, setRunId] = useState(0);
-  const [muted, setMutedState] = useState(isMuted());
-  const [invite, setInvite] = useState<InvitePayload | null>(null);
-  const [brokenLink, setBrokenLink] = useState(false);
+function GameHost() {
+  const { night, players, nextRound, endNight, awardRound, announce, floaters, announceMsg } = useParty();
+  const playersRef = useRef(players);
+  playersRef.current = players;
+  const advancing = useRef(false);
 
-  // Parse invite link on load (?i=CODE)
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("i");
-    if (!code) return;
-    const payload = decodeInvite(code);
-    if (payload) {
-      setInvite(payload);
-      setScreen("invite");
-    } else {
-      setBrokenLink(true);
-    }
-  }, []);
+  if (!night) return null;
+  const modeId: ModeId = night.sequence[Math.min(night.round, night.sequence.length - 1)];
+  const mode = MODES.find((m) => m.id === modeId)!;
 
-  const clearInviteParam = () => {
-    try {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has("i")) {
-        url.searchParams.delete("i");
-        window.history.replaceState({}, "", url.toString());
+  const handleFinished = (winners: string[]) => {
+    if (advancing.current) return;
+    advancing.current = true;
+    awardRound(winners);
+    window.setTimeout(() => {
+      advancing.current = false;
+      const alive = playersRef.current.filter((p) => p.alive);
+      const isLast = night.round + 1 >= night.sequence.length;
+      if (isLast || alive.length < 2) {
+        if (alive.length < 2 && !isLast) announce("💀 LAST ONE STANDING!", "Not enough fighters left…", "#ff4d4d");
+        window.setTimeout(endNight, alive.length < 2 && !isLast ? 1200 : 200);
+      } else {
+        nextRound();
       }
-    } catch {
-      /* ignore */
-    }
+    }, 700);
   };
 
-  const goHome = () => {
-    clearInviteParam();
-    setInvite(null);
-    setSession(null);
-    setResult(null);
-    setLevel({ index: 0, total: 5 });
-    setScreen("home");
-  };
+  const key = `${night.round}-${modeId}`;
 
-  const startClassic = (asker: string, answerer: string) => {
-    setSession({ asker, answerer, questions: QUESTIONS, custom: false });
-    setRunId((r) => r + 1);
-    setScreen("handoff");
-  };
+  return (
+    <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-44px)] w-full max-w-5xl flex-col px-4 pb-8 pt-5">
+      <FloatingBackdrop />
 
-  const acceptInvite = (answererName: string) => {
-    if (!invite) return;
-    setSession({
-      asker: invite.a,
-      answerer: answererName,
-      questions: buildCustomQuestions(invite.q),
-      custom: true,
-    });
-    setRunId((r) => r + 1);
-    setScreen("handoff");
-  };
+      {/* Round header */}
+      <header className="relative flex flex-wrap items-center justify-between gap-2">
+        <span className="font-display tick rounded-full px-4 py-1.5 text-sm text-[#170a2e]" style={{ backgroundColor: mode.color }}>
+          {mode.emoji} {mode.name.toUpperCase()}
+        </span>
+        <span className="font-display text-sm tracking-widest text-[#8d7bb5]">
+          ROUND {night.round + 1} / {night.sequence.length}
+        </span>
+      </header>
 
-  const mood: Mood =
-    screen === "result"
-      ? "party"
-      : screen === "game" && level.index === level.total - 1
-        ? "spicy"
-        : "sweet";
+      <div className="relative mt-3">
+        <ScoreStrip players={players} />
+      </div>
+
+      {/* The game itself */}
+      <main className="relative flex flex-1 flex-col items-center justify-center py-6">
+        {modeId === "truth" && <TruthOrDare key={key} onFinished={handleFinished} />}
+        {modeId === "imposter" && <Imposter key={key} onFinished={handleFinished} />}
+        {modeId === "xo" && <XOArena key={key} onFinished={handleFinished} />}
+        {modeId === "rush" && <MiniRush key={key} onFinished={handleFinished} />}
+        {modeId === "fight" && <FightNight key={key} onFinished={handleFinished} />}
+        {modeId === "mlt" && <MostLikely key={key} onFinished={handleFinished} />}
+      </main>
+
+      {/* Bottom bar: spectators + reactions */}
+      <footer className="relative flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#341a5e] bg-[#12081f]/80 px-4 py-2.5">
+        <SpectatorStrip players={players} />
+        <ReactionDock who="REACT" />
+      </footer>
+
+      {/* FX overlays */}
+      {floaters.map((f) => (
+        <span key={f.id} className="floater text-4xl" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
+          {f.emoji}
+        </span>
+      ))}
+      {announceMsg && (
+        <div className="pointer-events-none fixed inset-0 z-[85] flex items-center justify-center px-4">
+          <div className="anim-stamp text-center">
+            <p
+              className="font-display text-5xl leading-tight sm:text-7xl"
+              style={{ color: announceMsg.color ?? "#fff3e4", textShadow: "0 6px 0 rgba(9,3,20,0.8), 0 0 50px rgba(0,0,0,0.5)" }}
+            >
+              {announceMsg.title}
+            </p>
+            {announceMsg.sub && (
+              <p className="font-display mt-2 text-lg text-[#fff3e4] drop-shadow-[0_3px_0_rgba(9,3,20,0.8)] sm:text-2xl">{announceMsg.sub}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Shell() {
+  const { screen, floaters, announceMsg } = useParty();
+  const [muted, setMutedState] = useState(isMuted());
 
   const toggleMute = () => {
     const next = !muted;
@@ -137,97 +156,54 @@ export default function App() {
   };
 
   return (
-    <div className={`app-bg mood-${mood} relative min-h-[100dvh] overflow-x-hidden`}>
-      <AmbientBackground mood={mood} />
+    <div className="arena-bg relative min-h-[100dvh] overflow-x-hidden">
+      <div className="arena-grid pointer-events-none absolute inset-0" />
+      {screen !== "game" && <ChaosTicker />}
 
-      {screen !== "game" && <Ticker />}
+      {screen === "hub" && <Hub />}
+      {screen === "room" && <LobbyRoom />}
+      {screen === "game" && <GameHost />}
+      {screen === "results" && <Results />}
 
-      {screen === "home" && (
-        <>
-          {brokenLink && (
-            <p className="font-display fixed left-1/2 top-20 z-50 w-max max-w-[92vw] -translate-x-1/2 rotate-[-1.5deg] rounded-xl border-2 border-[#b8123f] bg-[#ff2e63] px-4 py-2 text-sm text-white shadow-[4px_4px_0_rgba(184,18,63,0.6)]">
-              💔 That invite link looks broken — start a fresh game below!
+      {/* global fx for non-game screens */}
+      {screen !== "game" &&
+        floaters.map((f) => (
+          <span key={f.id} className="floater text-4xl" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
+            {f.emoji}
+          </span>
+        ))}
+      {screen !== "game" && announceMsg && (
+        <div className="pointer-events-none fixed inset-0 z-[85] flex items-center justify-center px-4">
+          <div className="anim-stamp text-center">
+            <p
+              className="font-display text-5xl leading-tight sm:text-7xl"
+              style={{ color: announceMsg.color ?? "#fff3e4", textShadow: "0 6px 0 rgba(9,3,20,0.8)" }}
+            >
+              {announceMsg.title}
             </p>
-          )}
-          <HomeScreen
-            onCreate={() => setScreen("create")}
-            onClassic={() => setScreen("classic")}
-          />
-        </>
+            {announceMsg.sub && (
+              <p className="font-display mt-2 text-lg text-[#fff3e4] drop-shadow-[0_3px_0_rgba(9,3,20,0.8)] sm:text-2xl">{announceMsg.sub}</p>
+            )}
+          </div>
+        </div>
       )}
 
-      {screen === "classic" && (
-        <StartScreen onStart={startClassic} onBack={goHome} />
-      )}
-
-      {screen === "create" && (
-        <CreateScreen
-          onBack={goHome}
-          onPlayNow={(s) => {
-            setSession(s);
-            setRunId((r) => r + 1);
-            setScreen("handoff");
-          }}
-        />
-      )}
-
-      {screen === "invite" && invite && (
-        <InviteScreen payload={invite} onAccept={acceptInvite} onHome={goHome} />
-      )}
-
-      {screen === "handoff" && session && (
-        <HandoffScreen
-          answerer={session.answerer}
-          asker={session.asker}
-          onReady={() => {
-            sfx.pop();
-            setScreen("game");
-          }}
-        />
-      )}
-
-      {screen === "game" && session && (
-        <GameScreen
-          key={runId}
-          questions={session.questions}
-          custom={session.custom}
-          partner={session.asker}
-          answerer={session.answerer}
-          onLevel={setLevel}
-          onFinish={(answers, dodges) => {
-            setResult({ answers, dodges });
-            setScreen("result");
-          }}
-          onRestart={goHome}
-        />
-      )}
-
-      {screen === "result" && result && session && (
-        <ResultScreen
-          answers={result.answers}
-          dodges={result.dodges}
-          asker={session.asker}
-          answerer={session.answerer}
-          questions={session.questions}
-          custom={session.custom}
-          onReplay={() => {
-            setRunId((r) => r + 1);
-            setScreen("handoff");
-          }}
-          onHome={goHome}
-        />
-      )}
-
-      {/* Sound toggle */}
       <button
         type="button"
         onClick={toggleMute}
         aria-label={muted ? "Turn sound on" : "Mute sound"}
-        className="fixed bottom-4 right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border-3 border-[#26051a] bg-[#fff3e4] text-[#3f0a26] shadow-[3px_3px_0_rgba(38,5,26,0.5)] transition hover:scale-110 active:scale-95"
-        style={{ borderWidth: 3 }}
+        className="fixed bottom-4 right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#12081f] bg-[#fff3e4] text-[#170a2e] shadow-[3px_3px_0_rgba(9,3,20,0.6)] transition hover:scale-110 active:scale-95"
       >
         <SpeakerIcon muted={muted} />
       </button>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <PartyProvider>
+      <Shell />
+    </PartyProvider>
   );
 }
