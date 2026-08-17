@@ -1,0 +1,22 @@
+{
+  "name": "PARTY CHAOS — Ultimate Social Party Games",
+  "short_name": "Party Chaos",
+  "description": "One phone, up to 8 players, pure chaos. Truth or Dare, Imposter, XO Arena, Fight Night, Mini-Game Rush, Most Likely and more epic party games!",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#170a2e",
+  "background_color": "#170a2e",
+  "categories": ["games", "entertainment", "social"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

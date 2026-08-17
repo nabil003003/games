@@ -18,6 +18,148 @@ import FightNight from "./games/FightNight";
 import MostLikely from "./games/MostLikely";
 import { ReactionDock, ScoreStrip, SpectatorStrip, FloatingBackdrop } from "./components/ui";
 
+/* ————— Share Button ————— */
+function ShareButton() {
+  const handleShare = async () => {
+    const shareData = {
+      title: "PARTY CHAOS 🎉",
+      text: "Play the ultimate party game with friends! Truth or Dare, Imposter, XO Arena & more — one phone, up to 8 players!",
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Link copied to clipboard! 🎉");
+      }
+    } catch {
+      /* user cancelled */
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleShare}
+      aria-label="Share Party Chaos with friends"
+      className="fixed bottom-4 left-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#12081f] bg-[#23e5ff] text-[#170a2e] shadow-[3px_3px_0_rgba(9,3,20,0.6)] transition hover:scale-110 active:scale-95"
+      title="Share with friends"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    </button>
+  );
+}
+
+/* ————— SEO Footer ————— */
+function SiteFooter() {
+  return (
+    <footer className="relative z-20 mt-12 border-t-4 border-[#341a5e] bg-[#0d0620] px-4 py-10" role="contentinfo">
+      <div className="mx-auto max-w-6xl">
+        {/* Top section */}
+        <div className="grid gap-8 md:grid-cols-3">
+          {/* About */}
+          <div>
+            <h2 className="font-display text-2xl text-[#ff3d81]">PARTY CHAOS 🎉</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#8d7bb5]">
+              The ultimate social party game platform. Gather your friends, grab one phone, 
+              and dive into an epic game night filled with laughter, betrayal, and pure chaos. 
+              No downloads, no sign-ups — just instant fun for 2-8 players.
+            </p>
+          </div>
+
+          {/* Game Modes */}
+          <div>
+            <h3 className="font-display text-lg text-[#b8ff29]">🕹️ GAME MODES</h3>
+            <ul className="mt-2 space-y-1 text-sm text-[#8d7bb5]">
+              <li>🔥 <strong className="text-[#fff3e4]">Truth or Dare</strong> — Spill secrets or take on wild dares</li>
+              <li>🕵️ <strong className="text-[#fff3e4]">Imposter</strong> — Find the faker among your friends</li>
+              <li>❌ <strong className="text-[#fff3e4]">XO Arena</strong> — Tic-Tac-Toe with party twists</li>
+              <li>🥊 <strong className="text-[#fff3e4]">Fight Night</strong> — Head-to-head player battles</li>
+              <li>⚡ <strong className="text-[#fff3e4]">Mini-Game Rush</strong> — Rapid-fire challenges</li>
+              <li>👀 <strong className="text-[#fff3e4]">Most Likely To</strong> — Vote on who&apos;s most likely to…</li>
+            </ul>
+          </div>
+
+          {/* How to Play */}
+          <div>
+            <h3 className="font-display text-lg text-[#23e5ff]">🎮 HOW TO PLAY</h3>
+            <ol className="mt-2 space-y-1 text-sm text-[#8d7bb5]" style={{ listStyleType: "decimal", paddingLeft: "1.2em" }}>
+              <li>Open Party Chaos on any phone or tablet</li>
+              <li>Add 2-8 player names</li>
+              <li>Pick a game mode or go full chaos</li>
+              <li>Pass the phone and play together!</li>
+              <li>Earn XP, level up, and become Party King 👑</li>
+            </ol>
+            <p className="mt-3 text-xs text-[#8d7bb5]">
+              Works on any device with a modern browser. No app download needed!
+            </p>
+          </div>
+        </div>
+
+        {/* FAQ Section for SEO */}
+        <div className="mt-8 rounded-2xl border-2 border-[#341a5e] bg-[#12081f] p-5">
+          <h3 className="font-display text-lg text-[#ffd23f]">❓ FREQUENTLY ASKED QUESTIONS</h3>
+          <div className="mt-3 grid gap-4 md:grid-cols-2">
+            <div>
+              <h4 className="text-sm font-bold text-[#fff3e4]">Is Party Chaos really free?</h4>
+              <p className="mt-1 text-xs text-[#8d7bb5]">
+                Yes, 100% free! No hidden costs, no ads, no in-app purchases. Just pure party fun.
+              </p>
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-[#fff3e4]">How many players can play?</h4>
+              <p className="mt-1 text-xs text-[#8d7bb5]">
+                2 to 8 players can play on a single device. Perfect for parties, game nights, and hangouts!
+              </p>
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-[#fff3e4]">Do I need to download an app?</h4>
+              <p className="mt-1 text-xs text-[#8d7bb5]">
+                Nope! Party Chaos runs right in your browser. You can also install it as a PWA for instant access.
+              </p>
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-[#fff3e4]">What devices does it work on?</h4>
+              <p className="mt-1 text-xs text-[#8d7bb5]">
+                Any device with a modern browser — iPhone, Android, iPad, laptop, or desktop. Works everywhere!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#341a5e] pt-6">
+          <p className="text-xs text-[#8d7bb5]">
+            © {new Date().getFullYear()} Party Chaos. Made with ❤️ for epic game nights.
+          </p>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://github.com/nabil003003/games"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-bold text-[#8d7bb5] transition hover:text-[#23e5ff]"
+              aria-label="View source code on GitHub"
+            >
+              GitHub ↗
+            </a>
+            <span className="text-[#341a5e]">·</span>
+            <span className="text-xs text-[#8d7bb5]">
+              Free & Open Source 🎉
+            </span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -160,10 +302,15 @@ function Shell() {
       <div className="arena-grid pointer-events-none absolute inset-0" />
       {screen !== "game" && <ChaosTicker />}
 
-      {screen === "hub" && <Hub />}
-      {screen === "room" && <LobbyRoom />}
-      {screen === "game" && <GameHost />}
-      {screen === "results" && <Results />}
+      <main role="main">
+        {screen === "hub" && <Hub />}
+        {screen === "room" && <LobbyRoom />}
+        {screen === "game" && <GameHost />}
+        {screen === "results" && <Results />}
+      </main>
+
+      {/* SEO Footer — visible on hub and results screens */}
+      {(screen === "hub" || screen === "results") && <SiteFooter />}
 
       {/* global fx for non-game screens */}
       {screen !== "game" &&
@@ -187,6 +334,9 @@ function Shell() {
           </div>
         </div>
       )}
+
+      {/* Share button */}
+      <ShareButton />
 
       <button
         type="button"
